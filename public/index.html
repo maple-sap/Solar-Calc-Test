@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Calculate your household solar power needs and get tailored solar panel, battery, and inverter recommendations." />
+  <title>SolarCalc — Off-Grid Solar Setup Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            solar: { 300:'#fcd34d',400:'#fbbf24',500:'#f59e0b',600:'#d97706' },
+            night: { 700:'#1a1a2e',800:'#16162a',900:'#0f0f23',950:'#0a0a1a' },
+          },
+          fontFamily: { sans:['Inter','system-ui','sans-serif'], display:['Outfit','system-ui','sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-night-950 text-gray-100 font-sans min-h-screen antialiased">
+
+  <!-- Background Glow -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-solar-500/10 rounded-full blur-[120px] animate-pulse"></div>
+    <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[100px] animate-pulse" style="animation-delay:2s"></div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="sticky top-0 z-50 backdrop-blur-xl bg-night-900/70 border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-solar-400 to-orange-600 flex items-center justify-center shadow-lg shadow-solar-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        </div>
+        <h1 class="text-xl font-display font-bold bg-gradient-to-r from-solar-300 to-orange-400 bg-clip-text text-transparent">SolarCalc</h1>
+      </div>
+      <p class="text-sm text-gray-400 hidden sm:block">Off-Grid Solar Setup Calculator</p>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Hero -->
+    <section class="text-center py-8 sm:py-12">
+      <h2 class="text-3xl sm:text-5xl font-display font-extrabold leading-tight">Power Your Home with <span class="bg-gradient-to-r from-solar-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">Solar Energy</span></h2>
+      <p class="mt-4 text-gray-400 text-lg max-w-2xl mx-auto">Add your household appliances below. We'll calculate your total daily consumption and recommend the ideal solar panel, battery, and inverter setup for fully off-grid living.</p>
+    </section>
+
+    <!-- Add Appliance Form -->
+    <section id="form-section" class="glass-card rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-8 rounded-lg bg-solar-500/20 flex items-center justify-center">
+          <svg class="w-5 h-5 text-solar-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        </div>
+        <h3 class="text-xl font-display font-semibold">Add Appliance</h3>
+      </div>
+      <form id="appliance-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div class="lg:col-span-1">
+          <label for="input-name" class="block text-sm font-medium text-gray-300 mb-1.5">Appliance Name</label>
+          <input type="text" id="input-name" name="name" placeholder="e.g. LED TV" required maxlength="100" class="input-field w-full" />
+        </div>
+        <div>
+          <label for="input-volts" class="block text-sm font-medium text-gray-300 mb-1.5">Voltage (V)</label>
+          <input type="number" id="input-volts" name="volts" placeholder="220" required min="1" max="500" step="any" class="input-field w-full" />
+        </div>
+        <div>
+          <label for="input-amps" class="block text-sm font-medium text-gray-300 mb-1.5">Amperage (A)</label>
+          <input type="number" id="input-amps" name="amps" placeholder="0.5" required min="0.01" max="200" step="any" class="input-field w-full" />
+        </div>
+        <div>
+          <label for="input-hours" class="block text-sm font-medium text-gray-300 mb-1.5">Hours / Day</label>
+          <input type="number" id="input-hours" name="hoursPerDay" placeholder="8" required min="0.1" max="24" step="0.1" class="input-field w-full" />
+        </div>
+        <div>
+          <button type="submit" id="btn-add" class="btn-primary w-full">
+            <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>Add
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Appliance Table -->
+    <section id="table-section" class="glass-card rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <h3 class="text-xl font-display font-semibold">Your Appliances</h3>
+          <span id="appliance-count" class="text-xs bg-white/10 text-gray-300 px-2.5 py-1 rounded-full">0 items</span>
+          <button id="btn-clear-all" class="text-xs font-medium text-rose-400/80 hover:text-rose-400 transition-colors uppercase tracking-wider hidden">Clear All</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btn-reset" class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-colors hidden">Reset Table</button>
+          <button id="btn-calculate" class="btn-solar" disabled>
+            <svg class="w-5 h-5 mr-2 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Calculate Solar Setup
+          </button>
+        </div>
+      </div>
+      <div id="empty-state" class="text-center py-16">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center">
+          <svg class="w-10 h-10 text-gray-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+        </div>
+        <p class="text-gray-500 text-lg">No appliances added yet.</p>
+        <p class="text-gray-600 text-sm mt-1">Start by adding your household appliances above.</p>
+      </div>
+      <div id="table-wrapper" class="hidden overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-white/10 text-gray-400 text-sm uppercase tracking-wider">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Appliance</th>
+              <th class="py-3 px-4 text-right">Volts</th>
+              <th class="py-3 px-4 text-right">Amps</th>
+              <th class="py-3 px-4 text-right">Watts</th>
+              <th class="py-3 px-4 text-right">Hrs/Day</th>
+              <th class="py-3 px-4 text-right">Wh/Day</th>
+              <th class="py-3 px-4 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="appliance-tbody"></tbody>
+          <tfoot>
+            <tr class="border-t border-white/10 font-semibold text-solar-300">
+              <td colspan="4" class="py-3 px-4">TOTALS</td>
+              <td id="total-watts" class="py-3 px-4 text-right">0 W</td>
+              <td class="py-3 px-4"></td>
+              <td id="total-wh" class="py-3 px-4 text-right">0 Wh</td>
+              <td class="py-3 px-4"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Solar Results -->
+    <section id="results-section" class="hidden space-y-6">
+      <div class="text-center mb-2">
+        <h3 class="text-2xl sm:text-3xl font-display font-bold">☀️ Recommended Solar Setup</h3>
+        <p class="text-gray-400 mt-1">Tailored for your household's daily energy consumption</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Inverter -->
+        <div class="result-card">
+          <div class="card-icon-ring bg-gradient-to-br from-rose-500 to-pink-600">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h4 class="text-lg font-display font-semibold mt-4 text-gray-100">Inverter</h4>
+          <p id="inverter-size" class="text-3xl font-bold bg-gradient-to-r from-rose-300 to-pink-400 bg-clip-text text-transparent mt-2">—</p>
+          <p id="inverter-desc" class="text-sm text-gray-400 mt-2">Add appliances to calculate</p>
+        </div>
+        <!-- Battery -->
+        <div class="result-card">
+          <div class="card-icon-ring bg-gradient-to-br from-emerald-500 to-teal-600">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="18" rx="2"/><path d="M10 2h4M10 10h4"/></svg>
+          </div>
+          <h4 class="text-lg font-display font-semibold mt-4 text-gray-100">Battery Bank</h4>
+          <p id="battery-size" class="text-3xl font-bold bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent mt-2">—</p>
+          <p id="battery-desc" class="text-sm text-gray-400 mt-2">Add appliances to calculate</p>
+        </div>
+        <!-- Solar -->
+        <div class="result-card">
+          <div class="card-icon-ring bg-gradient-to-br from-solar-400 to-amber-600">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </div>
+          <h4 class="text-lg font-display font-semibold mt-4 text-gray-100">Solar Panels</h4>
+          <p id="solar-size" class="text-3xl font-bold bg-gradient-to-r from-solar-300 to-amber-400 bg-clip-text text-transparent mt-2">—</p>
+          <p id="solar-desc" class="text-sm text-gray-400 mt-2">Add appliances to calculate</p>
+        </div>
+      </div>
+      <!-- Breakdown -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <h4 class="text-lg font-display font-semibold mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-solar-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Calculation Breakdown
+        </h4>
+        <div id="breakdown-content" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 mt-16 py-8 text-center text-gray-500 text-sm">
+    <p>&copy; 2026 SolarCalc — Built for smarter off-grid living.</p>
+  </footer>
+
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] space-y-3"></div>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>
